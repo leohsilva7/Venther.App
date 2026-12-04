@@ -206,9 +206,15 @@ dotnet restore Venther.App\Venther.App.csproj
 # 2. Compilar especificando o target Android
 dotnet build Venther.App\Venther.App.csproj -f net10.0-android -r android-arm64
 
-# 3. Executar e instalar diretamente no celular conectado
+# 3. Executar e instalar diretamente no celular conectado (Debug)
 dotnet run --project Venther.App\Venther.App.csproj -f net10.0-android
+
+# 4. Compilar em modo Release (APK / AAB)
+dotnet build Venther.App\Venther.App.csproj -c Release -f net10.0-android
 ```
+
+> [!TIP]
+> **Atalho Oculto de Configuração da API (Debug e Release):** Na tela de login (`LoginPage`), toque **5 vezes seguidas na logo da Venther** (ou pressione e segure) para abrir o modal de alteração dinâmica da URL base da API.
 
 ---
 

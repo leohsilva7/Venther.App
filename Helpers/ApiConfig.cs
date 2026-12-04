@@ -7,10 +7,9 @@ public static class ApiConfig
     private const string BaseUrlPreferenceKey = "api_base_url";
 
 #if DEBUG
-    private const string DefaultBaseUrl = "http://10.111.72.9:5084";
+    private const string DefaultBaseUrl = "https://venther-api-dsd3c5h4gjgzbues.brazilsouth-01.azurewebsites.net";
 #else
-    // TODO: definir URL de produção
-    private const string DefaultBaseUrl = "https://api.venther.com";
+    private const string DefaultBaseUrl = "https://venther-api-dsd3c5h4gjgzbues.brazilsouth-01.azurewebsites.net";
 #endif
 
     public const string ApiPath = "/api";
@@ -34,4 +33,3 @@ public static class ApiConfig
         Preferences.Default.Set(BaseUrlPreferenceKey, cleanUrl);
     }
 }
-

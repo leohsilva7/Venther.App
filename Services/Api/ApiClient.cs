@@ -20,7 +20,7 @@ public class ApiClient : IApiClient
     public ApiClient(HttpClient httpClient)
     {
         _httpClient = httpClient;
-        _httpClient.Timeout = TimeSpan.FromSeconds(15);
+        _httpClient.Timeout = TimeSpan.FromSeconds(60);
     }
 
     private static string BuildUrl(string endpoint)

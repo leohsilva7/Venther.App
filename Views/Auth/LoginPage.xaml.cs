@@ -14,14 +14,16 @@ public partial class LoginPage : ContentPage
         InitializeComponent();
         BindingContext = viewModel;
 
-#if DEBUG
         var touchBehavior = new TouchBehavior();
         touchBehavior.LongPressCompleted += OnLogoLongPressed;
         LogoBorder.Behaviors.Add(touchBehavior);
-#endif
     }
 
-#if DEBUG
+    private void OnLogoSecretTapped(object? sender, TappedEventArgs e)
+    {
+        OnLogoLongPressed(sender, EventArgs.Empty);
+    }
+
     private async void OnLogoLongPressed(object? sender, EventArgs e)
     {
         var dialogService = IPlatformApplication.Current?.Services.GetService(typeof(IDialogService)) as IDialogService;
@@ -54,5 +56,4 @@ public partial class LoginPage : ContentPage
             await hub.DisconnectAsync();
         }
     }
-#endif
 }
