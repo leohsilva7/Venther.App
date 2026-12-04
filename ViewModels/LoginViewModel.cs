@@ -167,8 +167,9 @@ public partial class LoginViewModel : BaseViewModel
         }
         catch (Exception ex)
         {
+            Console.WriteLine($"[LOGIN_ERROR] {ex.GetType().Name}: {ex.Message} | Inner: {ex.InnerException?.Message}");
             HasCredentialError = true;
-            CredentialErrorMessage = ex.Message;
+            CredentialErrorMessage = $"{ex.GetType().Name}: {ex.Message}";
         }
         finally
         {

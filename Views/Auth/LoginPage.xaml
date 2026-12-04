@@ -28,6 +28,9 @@
                             BackgroundColor="{StaticResource Surface}"
                             HorizontalOptions="Center"
                             Margin="0, 0, 0, 8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer NumberOfTapsRequired="5" Tapped="OnLogoSecretTapped" />
+                        </Border.GestureRecognizers>
                         <Image Source="logoventher.png"
                                WidthRequest="36"
                                HeightRequest="36"
@@ -107,6 +110,12 @@
                                 Text="Esqueci minha senha"
                                 Command="{Binding ForgotPasswordCommand}"
                                 HorizontalOptions="End" />
+
+                        <!-- First Access Link -->
+                        <Button Style="{StaticResource LinkButton}"
+                                Text="Primeiro acesso? Definir minha senha"
+                                Command="{Binding ForgotPasswordCommand}"
+                                HorizontalOptions="Center" />
 
                         <!-- Submit Button -->
                         <Button Style="{StaticResource PrimaryButton}"
