@@ -100,6 +100,9 @@ public static class MauiProgram
         builder.Services.AddTransient<AlertsPage>();
         builder.Services.AddTransient<AlertsViewModel>();
 
+        builder.Services.AddTransient<AlertDetailPage>();
+        builder.Services.AddTransient<AlertDetailViewModel>();
+
         builder.Services.AddTransient<WorkOrdersPage>();
         builder.Services.AddTransient<WorkOrdersViewModel>();
 

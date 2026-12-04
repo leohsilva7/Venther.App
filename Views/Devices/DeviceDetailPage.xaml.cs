@@ -20,7 +20,27 @@ public partial class DeviceDetailPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await _vm.LoadCommand.ExecuteAsync(null);
+        try
+        {
+            await _vm.LoadCommand.ExecuteAsync(null);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[DEVICE_DETAIL_APPEARING_ERROR] {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+    protected override async void OnDisappearing()
+    {
+        base.OnDisappearing();
+        try
+        {
+            await _vm.CleanupAsync();
+        }
+        catch
+        {
+            // ignore cleanup errors on page teardown
+        }
     }
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)

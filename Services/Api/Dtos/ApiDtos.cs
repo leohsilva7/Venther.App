@@ -133,6 +133,12 @@ public record CompleteMaintenanceRequestDto(
     bool IsDone
 );
 
+public record ActiveFaultDto(
+    Guid BoardId,
+    string FailureCause,
+    DateTime Date
+);
+
 public record BoardTelemetryDto(
     Guid BoardId,
     string MacAddress,
@@ -146,5 +152,6 @@ public record BoardTelemetryDto(
     double CondenserCoilPressureDrop,
     bool IsOnline,
     [property: JsonPropertyName("receivedAt")]
-    DateTime? LastSeen
+    DateTime? LastSeen,
+    ActiveFaultDto? ActiveFault = null
 );

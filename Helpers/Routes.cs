@@ -11,6 +11,7 @@ public static class Routes
 
     // Telas que abrem por cima das abas
     public const string DeviceDetail = "devicedetail";
+    public const string AlertDetail = "alertdetail";
     public const string WorkOrderDetail = "workorderdetail";
     public const string RegisterDevice = "registerdevice";
     public const string DeviceConnection = "deviceconnection";

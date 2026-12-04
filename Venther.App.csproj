@@ -40,6 +40,8 @@
 		<PublishTrimmed>false</PublishTrimmed>
 		<RunAOTCompilation>false</RunAOTCompilation>
 		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+		<AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+		<RuntimeIdentifiers>android-arm64;android-arm</RuntimeIdentifiers>
 	</PropertyGroup>
 
 	<ItemGroup>

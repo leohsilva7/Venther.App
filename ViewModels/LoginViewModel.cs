@@ -149,7 +149,10 @@ public partial class LoginViewModel : BaseViewModel
                 _ = notificationService.RequestPermissionAsync();
             }
 
-            await Shell.Current.GoToAsync("//main/home");
+            if (Shell.Current != null)
+            {
+                await Shell.Current.GoToAsync("//main/home");
+            }
         }
         catch (ApiException ex)
         {
@@ -167,9 +170,19 @@ public partial class LoginViewModel : BaseViewModel
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[LOGIN_ERROR] {ex.GetType().Name}: {ex.Message} | Inner: {ex.InnerException?.Message}");
+            Console.WriteLine($"[LOGIN_ERROR] {ex.GetType().Name}: {ex.Message} | Inner: {ex.InnerException?.Message}\n{ex.StackTrace}");
             HasCredentialError = true;
             CredentialErrorMessage = $"{ex.GetType().Name}: {ex.Message}";
+
+            var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+            if (page != null)
+            {
+                var stackPreview = string.Join("\n", (ex.StackTrace ?? string.Empty).Split('\n').Take(5));
+                await page.DisplayAlertAsync(
+                    "Erro no Login",
+                    $"{ex.GetType().Name}: {ex.Message}\n{ex.InnerException?.Message}\n\n{stackPreview}",
+                    "OK");
+            }
         }
         finally
         {

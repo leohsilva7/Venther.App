@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Venther.App.Controls"
+             xmlns:vm="clr-namespace:Venther.App.ViewModels"
+             x:Class="Venther.App.Views.Alerts.AlertDetailPage"
+             x:DataType="vm:AlertDetailViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Background}">
+
+    <Grid RowDefinitions="Auto, *">
+        <controls:AppHeader Grid.Row="0"
+                            Title="{Binding Title}"
+                            ShowBackButton="True"
+                            BackCommand="{Binding BackCommand}"
+                            ShowBellButton="False" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="24,16,24,32" Spacing="16">
+
+                <Border Style="{StaticResource Card}" Padding="20">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="SEVERIDADE" Style="{StaticResource Overline}" VerticalOptions="Center" />
+                            <Border Grid.Column="1" StrokeThickness="0" Padding="12,4" BackgroundColor="{StaticResource AccentContainer}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12" />
+                                </Border.StrokeShape>
+                                <Label Text="{Binding SeverityText}" Style="{StaticResource Caption}" TextColor="{StaticResource OnAccentContainer}" />
+                            </Border>
+                        </Grid>
+
+                        <Label Text="{Binding AlertTitle}" Style="{StaticResource Heading}" FontSize="20" />
+                        <Label Text="{Binding DeviceInfo}" Style="{StaticResource BodySmall}" TextColor="{StaticResource OnSurfaceVariant}" />
+                        <Label Text="{Binding OccurrenceText}" Style="{StaticResource Caption}" TextColor="{StaticResource Primary}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="20">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="DESCRIÇÃO DO PROBLEMA" Style="{StaticResource Overline}" />
+                        <Label Text="{Binding Description}" FontSize="14" TextColor="{StaticResource OnSurface}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="20">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="AÇÃO RECOMENDADA" Style="{StaticResource Overline}" />
+                        <Label Text="{Binding RecommendedAction}" FontSize="14" TextColor="{StaticResource OnSurface}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout Spacing="12" Margin="0,8,0,0">
+                    <Button Text="Ver Dispositivo"
+                            Style="{StaticResource PrimaryButton}"
+                            Command="{Binding ViewDeviceCommand}" />
+                    <Button Text="Reconhecer Alerta"
+                            IsVisible="{Binding CanAcknowledge}"
+                            BackgroundColor="{StaticResource Surface}"
+                            TextColor="{StaticResource Primary}"
+                            BorderColor="{StaticResource Primary}"
+                            BorderWidth="1"
+                            CornerRadius="8"
+                            HeightRequest="48"
+                            Command="{Binding AcknowledgeCommand}" />
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

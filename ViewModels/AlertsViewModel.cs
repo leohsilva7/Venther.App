@@ -11,6 +11,7 @@ using Venther.App.Controls;
 using Venther.App.Helpers;
 using Venther.App.Models;
 using Venther.App.Services.Api;
+using Venther.App.Services.Api.Dtos;
 using Venther.App.Services.Interfaces;
 
 namespace Venther.App.ViewModels;
@@ -66,6 +67,18 @@ public partial class AlertsViewModel : BaseViewModel
         Title = "Alertas";
         InitSegments();
         _telemetryHub.FaultRaised += OnFaultRaised;
+        _telemetryHub.TelemetryUpdated += OnTelemetryUpdated;
+    }
+
+    private void OnTelemetryUpdated(BoardTelemetryDto dto)
+    {
+        if (dto.ActiveFault != null)
+        {
+            OnFaultRaised(new FaultRaisedDto(
+                dto.ActiveFault.BoardId,
+                dto.ActiveFault.FailureCause,
+                dto.ActiveFault.Date));
+        }
     }
 
     private void InitSegments()
@@ -225,18 +238,44 @@ public partial class AlertsViewModel : BaseViewModel
             _          => _allAlerts.AsEnumerable(),
         };
 
-        FilteredAlerts = new ObservableCollection<AlertItem>(filtered);
+        // Agrupa alertas ativos repetidos por (BoardId + RawCode), mantendo o mais recente e a contagem
+        var grouped = filtered
+            .GroupBy(a => a.IsResolved
+                ? $"resolved|{a.Id}"
+                : $"{a.BoardId}|{(string.IsNullOrWhiteSpace(a.RawCode) ? a.Title : a.RawCode)}")
+            .Select(g =>
+            {
+                var latest = g.OrderByDescending(x => x.Date).First();
+                var totalCount = g.Sum(x => Math.Max(1, x.OccurrenceCount));
+                return new AlertItem
+                {
+                    Id = latest.Id,
+                    BoardId = latest.BoardId,
+                    RawCode = latest.RawCode,
+                    Title = latest.Title,
+                    Description = latest.Description,
+                    RecommendedAction = latest.RecommendedAction,
+                    DeviceInfo = latest.DeviceInfo,
+                    Severity = latest.Severity,
+                    Date = latest.Date,
+                    IsResolved = latest.IsResolved,
+                    OccurrenceCount = totalCount
+                };
+            })
+            .OrderByDescending(a => a.Date);
+
+        FilteredAlerts = new ObservableCollection<AlertItem>(grouped);
     }
 
     [RelayCommand]
     private async Task ViewDetail(AlertItem? alert)
     {
-        if (alert == null || alert.BoardId == Guid.Empty)
+        if (alert == null)
             return;
 
-        await Shell.Current.GoToAsync(Routes.DeviceDetail, new Dictionary<string, object>
+        await Shell.Current.GoToAsync(Routes.AlertDetail, new Dictionary<string, object>
         {
-            ["DeviceId"] = alert.BoardId.ToString()
+            ["Alert"] = alert
         });
     }
 }

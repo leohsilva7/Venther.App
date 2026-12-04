@@ -101,9 +101,36 @@ public class TelemetryHubService : ITelemetryHubService
 
             await _connection.StartAsync();
             MainThread.BeginInvokeOnMainThread(() => ConnectionStateChanged?.Invoke(true));
+
+            Guid[] pendingBoards;
+            lock (_subscribedBoards)
+            {
+                pendingBoards = _subscribedBoards.ToArray();
+            }
+
+            if (pendingBoards.Length > 0)
+            {
+                try
+                {
+                    var snapshots = await _connection.InvokeAsync<BoardTelemetryDto[]>("SubscribeToBoards", pendingBoards);
+                    if (snapshots != null)
+                    {
+                        foreach (var dto in snapshots)
+                        {
+                            RecordTelemetry(dto);
+                            MainThread.BeginInvokeOnMainThread(() => TelemetryUpdated?.Invoke(dto));
+                        }
+                    }
+                }
+                catch (Exception subEx)
+                {
+                    Console.WriteLine($"[SIGNALR_SUBSCRIBE_ERROR] {subEx.Message}");
+                }
+            }
         }
-        catch
+        catch (Exception ex)
         {
+            Console.WriteLine($"[SIGNALR_CONNECT_ERROR] {ex.GetType().Name}: {ex.Message}");
             MainThread.BeginInvokeOnMainThread(() => ConnectionStateChanged?.Invoke(false));
         }
         finally

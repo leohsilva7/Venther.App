@@ -317,17 +317,23 @@ public partial class HomeViewModel : BaseViewModel
         var device = _allDevices.FirstOrDefault(d => Guid.TryParse(d.Id, out var g) && g == dto.BoardId);
         if (device == null) return;
 
-        // Se a placa estiver em falha crítica ativa, preserva o status Crítico / Ponto de Atenção
-        if (_criticalBoardIds.Contains(dto.BoardId))
+        if (dto.ActiveFault != null)
+        {
+            _criticalBoardIds.Add(dto.BoardId);
+            device.Status = DeviceStatus.Critical;
+            device.LastReading = AlertCatalog.Resolve(dto.ActiveFault.FailureCause).Title;
+        }
+        else if (_criticalBoardIds.Contains(dto.BoardId))
         {
             device.Status = DeviceStatus.Critical;
+            device.LastReading = FormatLastReading(dto.LastSeen);
         }
         else
         {
             device.Status = dto.IsOnline ? DeviceStatus.Normal : DeviceStatus.Attention;
+            device.LastReading = FormatLastReading(dto.LastSeen);
         }
 
-        device.LastReading = FormatLastReading(dto.LastSeen);
         UpdateCounts();
         ApplyFilters();
     }

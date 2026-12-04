@@ -20,6 +20,7 @@ public partial class AppShell : Shell
         InitializeComponent();
 
         Routing.RegisterRoute(Routes.DeviceDetail, typeof(DeviceDetailPage));
+        Routing.RegisterRoute(Routes.AlertDetail, typeof(AlertDetailPage));
         Routing.RegisterRoute(Routes.WorkOrderDetail, typeof(WorkOrderDetailPage));
         Routing.RegisterRoute(Routes.RegisterDevice, typeof(RegisterDevicePage));
         Routing.RegisterRoute(Routes.DeviceConnection, typeof(DeviceConnectionPage));
@@ -111,21 +112,5 @@ public partial class AppShell : Shell
 
         // 3. Se estiver na HomePage raiz ou Login, deixa o comportamento padrão do Android (minimizar app)
         return base.OnBackButtonPressed();
-    }
-
-    protected override async void OnNavigating(ShellNavigatingEventArgs args)
-    {
-        base.OnNavigating(args);
-
-        // Ao alternar entre abas principais do TabBar (home, alerts, workorders),
-        // se houver sub-rotas empilhadas, garantir que a navegação mostre a raiz da aba
-        var target = args.Target?.Location?.OriginalString;
-        if (!string.IsNullOrEmpty(target) && target.StartsWith("//main/"))
-        {
-            if (Current?.Navigation?.NavigationStack.Count > 1)
-            {
-                await Current.Navigation.PopToRootAsync(false);
-            }
-        }
     }
 }

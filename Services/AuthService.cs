@@ -41,7 +41,15 @@ public class AuthService : IAuthService
             throw new ApiException("Falha ao processar resposta do servidor.", 500);
         }
 
-        await _sessionService.SaveAsync(result.Token, result.ExpiresIn, result.User);
+        var safeUser = result.User ?? new UserDto(
+            Id: Guid.Empty,
+            Name: email,
+            Email: email,
+            Role: "Technician",
+            PhoneNumber: string.Empty,
+            CreatedAt: DateTime.UtcNow);
+
+        await _sessionService.SaveAsync(result.Token, result.ExpiresIn, safeUser);
         _ = _telemetryHub.ConnectAsync();
         return result;
     }

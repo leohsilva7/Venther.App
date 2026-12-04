@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Venther.App.Helpers;
 using Venther.App.Models;
 using Venther.App.Services.Api;
 using Venther.App.Services.Api.Dtos;
@@ -86,15 +87,21 @@ public class AlertService : IAlertService
             ? parsed.ToLocalTime()
             : DateTime.Now;
 
+        var catalog = AlertCatalog.Resolve(dto.FailureCause);
+
         return new AlertItem
         {
             Id = dto.Id.ToString(),
             BoardId = dto.BoardId,
-            Title = dto.FailureCause,
+            RawCode = dto.FailureCause,
+            Title = catalog.Title,
+            Description = catalog.Description,
+            RecommendedAction = catalog.RecommendedAction,
             DeviceInfo = deviceInfo,
             Severity = AlertSeverity.Critical,
             Date = date,
-            IsResolved = false
+            IsResolved = false,
+            OccurrenceCount = 1
         };
     }
 }
