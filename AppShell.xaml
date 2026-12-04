@@ -3,12 +3,34 @@
     x:Class="Venther.App.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:Venther.App"
-    Title="Venther.App">
+    xmlns:auth="clr-namespace:Venther.App.Views.Auth"
+    xmlns:home="clr-namespace:Venther.App.Views.Home"
+    xmlns:alerts="clr-namespace:Venther.App.Views.Alerts"
+    xmlns:workorders="clr-namespace:Venther.App.Views.WorkOrders"
+    Title="Venther"
+    FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarBackgroundColor="{StaticResource Background}"
+    Shell.TabBarForegroundColor="{StaticResource Primary}"
+    Shell.TabBarTitleColor="{StaticResource Primary}"
+    Shell.TabBarUnselectedColor="{StaticResource OnSurfaceVariant}">
 
     <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+        Route="login"
+        ContentTemplate="{DataTemplate auth:LoginPage}"
+        Shell.FlyoutItemIsVisible="False"
+        Shell.TabBarIsVisible="False" />
+
+    <TabBar Route="main">
+        <Tab Title="Início" Route="home" Icon="house.svg">
+            <ShellContent ContentTemplate="{DataTemplate home:HomePage}" />
+        </Tab>
+        <Tab Title="Alertas" Route="alerts" Icon="alert_triangle.svg">
+            <ShellContent ContentTemplate="{DataTemplate alerts:AlertsPage}" />
+        </Tab>
+        <Tab Title="Chamados" Route="workorders" Icon="wrench.svg">
+            <ShellContent ContentTemplate="{DataTemplate workorders:WorkOrdersPage}" />
+        </Tab>
+    </TabBar>
 
 </Shell>

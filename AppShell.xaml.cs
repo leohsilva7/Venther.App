@@ -1,4 +1,4 @@
-﻿using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls;
 using Venther.App.Helpers;
 using Venther.App.Services;
 using Venther.App.Services.Api;
