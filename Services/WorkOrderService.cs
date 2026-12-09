@@ -31,7 +31,7 @@ public class WorkOrderService : IWorkOrderService
     public async Task<CachedResult<PagedResult<WorkOrder>>> GetWorkOrdersAsync(int page = 1, int pageSize = 20)
     {
         var userId = _sessionService.CurrentUser?.Id;
-        var query = userId.HasValue
+        var query = userId.HasValue && userId.Value != Guid.Empty
             ? $"/maintence_requests?page={page}&pageSize={pageSize}&userId={userId.Value}"
             : $"/maintence_requests?page={page}&pageSize={pageSize}";
 
