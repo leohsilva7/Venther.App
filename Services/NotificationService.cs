@@ -101,11 +101,12 @@ public class AppNotificationService : IAppNotificationService
 
         var notificationId = System.Threading.Interlocked.Increment(ref _notificationIdCounter);
 
+        var translated = Helpers.AlertCatalog.Resolve(failureCause).Title;
         var request = new NotificationRequest
         {
             NotificationId = notificationId,
             Title = $"Falha em {deviceName}",
-            Description = failureCause,
+            Description = translated,
             ReturningData = boardId.ToString()
         };
 

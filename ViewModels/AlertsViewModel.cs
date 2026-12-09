@@ -194,15 +194,21 @@ public partial class AlertsViewModel : BaseViewModel
         if (exists)
             return;
 
+        var catalog = AlertCatalog.Resolve(fault.FailureCause);
+
         _allAlerts.Insert(0, new AlertItem
         {
             Id = $"live-{fault.BoardId}-{date.Ticks}",
             BoardId = fault.BoardId,
-            Title = fault.FailureCause,
+            RawCode = fault.FailureCause,
+            Title = catalog.Title,
+            Description = catalog.Description,
+            RecommendedAction = catalog.RecommendedAction,
             DeviceInfo = fault.BoardId.ToString(),
-            Severity = AlertSeverity.Critical,
+            Severity = catalog.Severity,
             Date = date,
-            IsResolved = false
+            IsResolved = false,
+            OccurrenceCount = 1
         });
 
         UpdateCounts();
