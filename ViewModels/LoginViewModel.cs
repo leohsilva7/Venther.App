@@ -135,7 +135,8 @@ public partial class LoginViewModel : BaseViewModel
             var loginResult = await _authService.LoginAsync(Email.Trim(), Password);
 
 #if !DEBUG
-            if (!string.Equals(loginResult.User.Role, "Technician", StringComparison.OrdinalIgnoreCase))
+            var userRole = loginResult?.User?.Role ?? _authService.CurrentUser?.Role;
+            if (!string.Equals(userRole, "Technician", StringComparison.OrdinalIgnoreCase))
             {
                 await _authService.LogoutAsync();
                 HasCredentialError = true;

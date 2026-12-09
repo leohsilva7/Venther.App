@@ -12,6 +12,7 @@ public interface ITelemetryHubService
     bool IsConnected { get; }
     event Action<BoardTelemetryDto>? TelemetryUpdated;
     event Action<FaultRaisedDto>? FaultRaised;
+    event Action<MaintenanceRequestDto>? WorkOrderCreated;
     event Action<bool>? ConnectionStateChanged;
 
     Task ConnectAsync();

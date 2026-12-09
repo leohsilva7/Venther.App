@@ -20,7 +20,7 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="24,0,24,40" Spacing="24">
 
-                <!-- ===== Banner: status + ações rápidas ===== -->
+                <!--===== Banner: status + ações rápidas ===== -->
                 <Border Style="{StaticResource Card}" Padding="24">
                     <VerticalStackLayout Spacing="16">
                         <Grid ColumnDefinitions="*,Auto">
@@ -65,47 +65,6 @@
                                 </HorizontalStackLayout>
                             </Border>
                         </Grid>
-
-                        <VerticalStackLayout Spacing="8">
-                            <!-- Botão laranja -->
-                            <Border StrokeThickness="0" Padding="24,16"
-                                    BackgroundColor="{StaticResource Accent}">
-                                <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="8" />
-                                </Border.StrokeShape>
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding RequestMaintenanceCommand}" />
-                                </Border.GestureRecognizers>
-                                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
-                                    <Image Source="wrench.svg" WidthRequest="15" HeightRequest="15" VerticalOptions="Center">
-                                        <Image.Behaviors>
-                                            <toolkit:IconTintColorBehavior TintColor="{StaticResource OnAccent}" />
-                                        </Image.Behaviors>
-                                    </Image>
-                                    <Label Text="Solicitar Manutenção Preventiva" FontFamily="InterMedium"
-                                           FontSize="14" TextColor="{StaticResource OnAccent}" VerticalOptions="Center" />
-                                </HorizontalStackLayout>
-                            </Border>
-                            <!-- Botão secundário -->
-                            <Border StrokeThickness="0" Padding="24,16"
-                                    BackgroundColor="{StaticResource Background}">
-                                <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="8" />
-                                </Border.StrokeShape>
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding DownloadReportCommand}" />
-                                </Border.GestureRecognizers>
-                                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
-                                    <Image Source="download.svg" WidthRequest="13" HeightRequest="13" VerticalOptions="Center">
-                                        <Image.Behaviors>
-                                            <toolkit:IconTintColorBehavior TintColor="{StaticResource Primary}" />
-                                        </Image.Behaviors>
-                                    </Image>
-                                    <Label Text="Baixar Relatório PMOC (PDF)" FontFamily="InterMedium"
-                                           FontSize="14" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
-                                </HorizontalStackLayout>
-                            </Border>
-                        </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
 

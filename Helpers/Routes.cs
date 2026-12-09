@@ -10,6 +10,7 @@ public static class Routes
     public const string WorkOrders = "workorders";
 
     // Telas que abrem por cima das abas
+    public const string CompanyDevices = "companydevices";
     public const string DeviceDetail = "devicedetail";
     public const string AlertDetail = "alertdetail";
     public const string WorkOrderDetail = "workorderdetail";

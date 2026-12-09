@@ -33,13 +33,13 @@ public partial class HomeViewModel : BaseViewModel
     private string _searchText = string.Empty;
 
     [ObservableProperty]
-    private int _totalCount;
+    private int _totalCompanies;
 
     [ObservableProperty]
-    private int _normalCount;
+    private int _healthyCompanies;
 
     [ObservableProperty]
-    private int _attentionCount;
+    private int _companiesWithAlerts;
 
     [ObservableProperty]
     private string _activeFilter = "Total";
@@ -60,6 +60,7 @@ public partial class HomeViewModel : BaseViewModel
     private string _offlineMessage = string.Empty;
 
     public ObservableCollection<Device> FilteredDevices { get; } = new();
+    public ObservableCollection<CompanyGroup> FilteredCompanies { get; } = new();
 
     public HomeViewModel(IDeviceService deviceService, IAlertService alertService, ITelemetryHubService telemetryHub)
     {
@@ -218,9 +219,10 @@ public partial class HomeViewModel : BaseViewModel
 
     private void UpdateCounts()
     {
-        TotalCount = _allDevices.Count;
-        NormalCount = _allDevices.Count(d => d.Status == DeviceStatus.Normal);
-        AttentionCount = _allDevices.Count(d => d.Status == DeviceStatus.Attention || d.Status == DeviceStatus.Critical);
+        var groups = _allDevices.GroupBy(d => d.CustomerId).ToList();
+        TotalCompanies = groups.Count;
+        CompaniesWithAlerts = groups.Count(g => g.Any(d => d.Status == DeviceStatus.Attention || d.Status == DeviceStatus.Critical));
+        HealthyCompanies = TotalCompanies - CompaniesWithAlerts;
     }
 
     private void ApplyFilters()
@@ -251,6 +253,62 @@ public partial class HomeViewModel : BaseViewModel
         {
             FilteredDevices.Add(item);
         }
+
+        // Agrupa por Empresa (CustomerId / Location)
+        var groups = _allDevices
+            .GroupBy(d => d.CustomerId)
+            .Select(g =>
+            {
+                var first = g.First();
+                var name = string.IsNullOrWhiteSpace(first.Location) ? "Empresa não informada" : first.Location;
+                var cg = new CompanyGroup
+                {
+                    CustomerId = g.Key,
+                    CompanyName = name,
+                    Devices = g.ToList()
+                };
+                cg.Recalculate();
+                return cg;
+            })
+            .Where(cg =>
+            {
+                if (ActiveFilter == "Normal" && cg.NormalCount == 0) return false;
+                if (ActiveFilter == "Attention" && cg.AttentionCount == 0 && cg.CriticalCount == 0) return false;
+
+                if (!string.IsNullOrWhiteSpace(SearchText))
+                {
+                    var term = SearchText.Trim().ToLowerInvariant();
+                    var matchCompany = cg.CompanyName.ToLowerInvariant().Contains(term);
+                    var matchDevice = cg.Devices.Any(d =>
+                        (!string.IsNullOrEmpty(d.Name) && d.Name.ToLowerInvariant().Contains(term)) ||
+                        (!string.IsNullOrEmpty(d.HardwareId) && d.HardwareId.ToLowerInvariant().Contains(term)));
+                    return matchCompany || matchDevice;
+                }
+                return true;
+            })
+            .OrderByDescending(cg => cg.CriticalCount)
+            .ThenByDescending(cg => cg.AttentionCount)
+            .ThenBy(cg => cg.CompanyName)
+            .ToList();
+
+        FilteredCompanies.Clear();
+        foreach (var cg in groups)
+        {
+            FilteredCompanies.Add(cg);
+        }
+    }
+
+    [RelayCommand]
+    private async Task CompanyTapped(CompanyGroup? company)
+    {
+        if (company == null)
+            return;
+
+        await Shell.Current.GoToAsync(Routes.CompanyDevices, new Dictionary<string, object>
+        {
+            ["CustomerId"] = company.CustomerId.ToString(),
+            ["CompanyName"] = company.CompanyName
+        });
     }
 
     [RelayCommand]
@@ -297,19 +355,22 @@ public partial class HomeViewModel : BaseViewModel
 
     private void OnTelemetryUpdated(BoardTelemetryDto dto)
     {
-        ApplyTelemetryToDevice(dto);
+        MainThread.BeginInvokeOnMainThread(() => ApplyTelemetryToDevice(dto));
     }
 
     private void OnFaultRaised(FaultRaisedDto fault)
     {
-        _criticalBoardIds.Add(fault.BoardId);
-        var device = _allDevices.FirstOrDefault(d => Guid.TryParse(d.Id, out var g) && g == fault.BoardId);
-        if (device == null) return;
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            _criticalBoardIds.Add(fault.BoardId);
+            var device = _allDevices.FirstOrDefault(d => Guid.TryParse(d.Id, out var g) && g == fault.BoardId);
+            if (device == null) return;
 
-        device.Status = DeviceStatus.Critical;
-        device.LastReading = fault.FailureCause;
-        UpdateCounts();
-        ApplyFilters();
+            device.Status = DeviceStatus.Critical;
+            device.LastReading = AlertCatalog.Resolve(fault.FailureCause).Title;
+            UpdateCounts();
+            ApplyFilters();
+        });
     }
 
     private void ApplyTelemetryToDevice(BoardTelemetryDto dto)

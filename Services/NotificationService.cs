@@ -16,6 +16,7 @@ public interface IAppNotificationService
     Task RequestPermissionAsync();
     void Initialize();
     Task NotifyFaultAsync(Guid boardId, string failureCause, DateTime date);
+    Task NotifyWorkOrderAsync(int workOrderId, string boardLocation, string date);
 }
 
 public class AppNotificationService : IAppNotificationService
@@ -109,5 +110,26 @@ public class AppNotificationService : IAppNotificationService
         };
 
         await LocalNotificationCenter.Current.Show(request);
+    }
+
+    public async Task NotifyWorkOrderAsync(int workOrderId, string boardLocation, string date)
+    {
+        var notificationId = System.Threading.Interlocked.Increment(ref _notificationIdCounter);
+
+        var request = new NotificationRequest
+        {
+            NotificationId = notificationId,
+            Title = "Nova Ordem de Serviço",
+            Description = $"O.S. #{workOrderId} • {boardLocation} ({date})"
+        };
+
+        try
+        {
+            await LocalNotificationCenter.Current.Show(request);
+        }
+        catch
+        {
+            // Ignora se o serviço de notificação local não estiver disponível
+        }
     }
 }

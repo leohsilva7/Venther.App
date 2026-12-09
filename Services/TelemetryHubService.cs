@@ -27,6 +27,7 @@ public class TelemetryHubService : ITelemetryHubService
 
     public event Action<BoardTelemetryDto>? TelemetryUpdated;
     public event Action<FaultRaisedDto>? FaultRaised;
+    public event Action<MaintenanceRequestDto>? WorkOrderCreated;
     public event Action<bool>? ConnectionStateChanged;
 
     public TelemetryHubService(ISessionService sessionService)
@@ -63,6 +64,11 @@ public class TelemetryHubService : ITelemetryHubService
             _connection.On<FaultRaisedDto>("FaultRaised", dto =>
             {
                 MainThread.BeginInvokeOnMainThread(() => FaultRaised?.Invoke(dto));
+            });
+
+            _connection.On<MaintenanceRequestDto>("MaintenanceRequestCreated", dto =>
+            {
+                MainThread.BeginInvokeOnMainThread(() => WorkOrderCreated?.Invoke(dto));
             });
 
             _connection.Reconnecting += _ =>

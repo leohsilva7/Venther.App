@@ -97,6 +97,9 @@ public static class MauiProgram
         builder.Services.AddTransient<HomePage>();
         builder.Services.AddTransient<HomeViewModel>();
 
+        builder.Services.AddTransient<CompanyDevicesPage>();
+        builder.Services.AddTransient<CompanyDevicesViewModel>();
+
         builder.Services.AddTransient<AlertsPage>();
         builder.Services.AddTransient<AlertsViewModel>();
 

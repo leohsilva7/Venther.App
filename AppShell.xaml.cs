@@ -19,6 +19,7 @@ public partial class AppShell : Shell
     {
         InitializeComponent();
 
+        Routing.RegisterRoute(Routes.CompanyDevices, typeof(CompanyDevicesPage));
         Routing.RegisterRoute(Routes.DeviceDetail, typeof(DeviceDetailPage));
         Routing.RegisterRoute(Routes.AlertDetail, typeof(AlertDetailPage));
         Routing.RegisterRoute(Routes.WorkOrderDetail, typeof(WorkOrderDetailPage));
@@ -42,6 +43,15 @@ public partial class AppShell : Shell
                 hub.FaultRaised += async (fault) =>
                 {
                     await notificationService.NotifyFaultAsync(fault.BoardId, fault.FailureCause, fault.Date);
+                };
+
+                hub.WorkOrderCreated += async (wo) =>
+                {
+                    var currentUserId = _sessionService?.CurrentUser?.Id;
+                    if (!currentUserId.HasValue || currentUserId.Value == Guid.Empty || currentUserId.Value == wo.UserId)
+                    {
+                        await notificationService.NotifyWorkOrderAsync(wo.Id, wo.BoardLocation, wo.Date);
+                    }
                 };
             }
         }

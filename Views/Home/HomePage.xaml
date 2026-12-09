@@ -80,7 +80,7 @@
                          IsRefreshing="{Binding IsRefreshing}"
                          Command="{Binding RefreshCommand}"
                          RefreshColor="{StaticResource Primary}">
-                <CollectionView ItemsSource="{Binding FilteredDevices}"
+                <CollectionView ItemsSource="{Binding FilteredCompanies}"
                                 SelectionMode="None"
                                 RemainingItemsThreshold="3"
                                 RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}">
@@ -106,12 +106,12 @@
                                                           CommandParameter="Total" />
                                 </Border.GestureRecognizers>
                                 <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                                    <Label Text="{Binding TotalCount}"
+                                    <Label Text="{Binding TotalCompanies}"
                                            FontFamily="InterBold"
                                            FontSize="18"
                                            TextColor="{StaticResource OnSurface}"
                                            HorizontalOptions="Center" />
-                                    <Label Text="Total"
+                                    <Label Text="Empresas"
                                            Style="{StaticResource Caption}"
                                            TextColor="{StaticResource OnSurfaceVariant}"
                                            HorizontalOptions="Center" />
@@ -136,13 +136,13 @@
                                                  CornerRadius="3"
                                                  Color="{StaticResource Success}"
                                                  VerticalOptions="Center" />
-                                        <Label Text="{Binding NormalCount}"
+                                        <Label Text="{Binding HealthyCompanies}"
                                                FontFamily="InterBold"
                                                FontSize="18"
                                                TextColor="{StaticResource OnSurface}"
                                                VerticalOptions="Center" />
                                     </HorizontalStackLayout>
-                                    <Label Text="Normais"
+                                    <Label Text="Operacionais"
                                            Style="{StaticResource Caption}"
                                            TextColor="{StaticResource OnSurfaceVariant}"
                                            HorizontalOptions="Center" />
@@ -167,13 +167,13 @@
                                                  CornerRadius="3"
                                                  Color="{StaticResource Accent}"
                                                  VerticalOptions="Center" />
-                                        <Label Text="{Binding AttentionCount}"
+                                        <Label Text="{Binding CompaniesWithAlerts}"
                                                FontFamily="InterBold"
                                                FontSize="18"
                                                TextColor="{StaticResource AccentText}"
                                                VerticalOptions="Center" />
                                     </HorizontalStackLayout>
-                                    <Label Text="Atenção"
+                                    <Label Text="Com Alerta"
                                            Style="{StaticResource Caption}"
                                            TextColor="{StaticResource AccentText}"
                                            HorizontalOptions="Center" />
@@ -192,7 +192,7 @@
                                    VerticalOptions="Center" />
 
                             <Label Grid.Column="1"
-                                   Text="{Binding FilteredDevices.Count, StringFormat='{0} equipamentos'}"
+                                   Text="{Binding FilteredCompanies.Count, StringFormat='{0} empresas'}"
                                    Style="{StaticResource Caption}"
                                    TextColor="{StaticResource OnSurfaceVariant}"
                                    VerticalOptions="Center" />
@@ -200,12 +200,50 @@
                     </VerticalStackLayout>
                 </CollectionView.Header>
 
-                <!-- Item Template: DeviceCard -->
+                <!-- Item Template: CompanyGroup -->
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:Device">
-                        <Grid Padding="20, 0, 20, 12">
-                            <controls:DeviceCard Device="{Binding .}" />
-                        </Grid>
+                    <DataTemplate x:DataType="models:CompanyGroup">
+                        <Border Margin="20, 0, 20, 12"
+                                Padding="16"
+                                BackgroundColor="{StaticResource Surface}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12">
+                            <Border.Shadow>
+                                <Shadow Brush="Black" Opacity="0.06" Offset="0,2" Radius="4" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=CompanyTappedCommand}"
+                                                      CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="10">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <Label Grid.Column="0"
+                                           Text="{Binding CompanyName}"
+                                           Style="{StaticResource Heading}"
+                                           FontSize="16"
+                                           LineBreakMode="TailTruncation"
+                                           VerticalOptions="Center" />
+                                    <controls:StatusBadge Grid.Column="1"
+                                                          Status="{Binding WorstStatus}"
+                                                          VerticalOptions="Center" />
+                                </Grid>
+                                <HorizontalStackLayout Spacing="12">
+                                    <Label Text="{Binding TotalCount, StringFormat='{0} placas'}"
+                                           Style="{StaticResource BodySmall}"
+                                           FontFamily="InterSemiBold"
+                                           TextColor="{StaticResource OnSurface}" />
+                                    <Label Text="{Binding NormalCount, StringFormat='Normal: {0}'}"
+                                           Style="{StaticResource Caption}"
+                                           TextColor="#15803D" />
+                                    <Label Text="{Binding AttentionCount, StringFormat='Atenção: {0}'}"
+                                           Style="{StaticResource Caption}"
+                                           TextColor="#C2410C" />
+                                    <Label Text="{Binding CriticalCount, StringFormat='Crítico: {0}'}"
+                                           Style="{StaticResource Caption}"
+                                           TextColor="#B91C1C" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
 

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Venther.App.Controls"
+             xmlns:vm="clr-namespace:Venther.App.ViewModels"
+             xmlns:models="clr-namespace:Venther.App.Models"
+             x:Class="Venther.App.Views.Home.CompanyDevicesPage"
+             x:DataType="vm:CompanyDevicesViewModel"
+             Shell.NavBarIsVisible="False"
+             HideSoftInputOnTapped="True"
+             BackgroundColor="{StaticResource Background}">
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *">
+        <controls:AppHeader Grid.Row="0"
+                            Title="{Binding Title}"
+                            ShowBackButton="True"
+                            BackCommand="{Binding BackCommand}"
+                            ShowBellButton="False" />
+
+        <!-- Busca Rápida Multi-campo -->
+        <Border Grid.Row="1"
+                Margin="20,12,20,4"
+                Padding="12,4"
+                BackgroundColor="{StaticResource Surface}"
+                Stroke="{StaticResource AuthBorder}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 10">
+            <Entry Placeholder="Buscar por nome, local ou MAC..."
+                   Text="{Binding SearchText}"
+                   ClearButtonVisibility="WhileEditing"
+                   FontSize="14"
+                   TextColor="Black"
+                    />
+        </Border>
+
+        <!-- Chips de Filtro com Contagem -->
+        <ScrollView Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="8" Padding="20, 8">
+                <Button Text="{Binding AllLabel}"
+                        Command="{Binding SelectFilterCommand}"
+                        CommandParameter="Todos"
+                        HeightRequest="34"
+                        Padding="12,0"
+                        CornerRadius="17"
+                        FontSize="12" 
+                        TextColor="White"
+                        />
+                <Button Text="{Binding CriticalLabel}"
+                        Command="{Binding SelectFilterCommand}"
+                        CommandParameter="Críticos"
+                        HeightRequest="34"
+                        Padding="12,0"
+                        CornerRadius="17"
+                        FontSize="12" 
+                        TextColor="White"
+                        />
+                <Button Text="{Binding AttentionLabel}"
+                        Command="{Binding SelectFilterCommand}"
+                        CommandParameter="Atenção"
+                        HeightRequest="34"
+                        Padding="12,0"
+                        CornerRadius="17"
+                        FontSize="12" 
+                        TextColor="White"
+                        />
+                <Button Text="{Binding NormalLabel}"
+                        Command="{Binding SelectFilterCommand}"
+                        CommandParameter="Normais"
+                        HeightRequest="34"
+                        Padding="12,0"
+                        CornerRadius="17"
+                        FontSize="12" 
+                        TextColor="White"
+                        />
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <RefreshView Grid.Row="3"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding DisplayedDevices}"
+                            SelectionMode="None"
+                            RemainingItemsThreshold="5"
+                            RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Device">
+                        <controls:DeviceCard Device="{Binding .}"
+                                             TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:CompanyDevicesViewModel}}, Path=DeviceTappedCommand}"
+                                             Margin="20, 0, 20, 12" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <Label Text="{Binding FooterStatusText}"
+                           Style="{StaticResource Caption}"
+                           TextColor="{StaticResource OnSurfaceVariant}"
+                           HorizontalOptions="Center"
+                           Margin="0,8,0,24" />
+                </CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>
