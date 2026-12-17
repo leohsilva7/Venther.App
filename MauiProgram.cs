@@ -65,6 +65,11 @@ public static class MauiProgram
         })
         .AddHttpMessageHandler<AuthHeaderHandler>();
 
+        builder.Services.AddHttpClient("SimulatorWarmup", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(45);
+        });
+
         // Services (Singleton)
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<IAppNotificationService, AppNotificationService>();
